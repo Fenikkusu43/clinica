@@ -1,17 +1,22 @@
 import pg from "pg";
 import crypto from "node:crypto";
+
 export const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+
 export function cifrarClave(clave) {
   const sal = crypto.randomBytes(16).toString("hex");
   const hash = crypto.scryptSync(clave, sal, 64).toString("hex");
   return sal + ":" + hash;
 }
+
 export function claveCorrecta(clave, guardada) {
   const [sal, hash] = guardada.split(":");
   const nuevo = crypto.scryptSync(clave, sal, 64);
   return crypto.timingSafeEqual(nuevo, Buffer.from(hash, "hex"));
 }
+
 let listo = null;
+
 export function prepararBase() {
   if (!listo) {
     listo = crearTablas()
@@ -23,6 +28,7 @@ export function prepararBase() {
   }
   return listo;
 }
+
 async function crearTablas() {
   await db.query(`
     CREATE TABLE IF NOT EXISTS medicos (
@@ -61,36 +67,48 @@ async function crearTablas() {
       estado VARCHAR(20) NOT NULL DEFAULT 'programada' CHECK (estado IN ('programada', 'atendida', 'cancelada')),
       nota VARCHAR(500)
     );
-    -- Para bases creadas antes: agrega la nota y el estado "atendida" (si ya existen, no pasa nada)
     ALTER TABLE citas ADD COLUMN IF NOT EXISTS nota VARCHAR(500);
     ALTER TABLE citas DROP CONSTRAINT IF EXISTS citas_estado_check;
     ALTER TABLE citas ADD CONSTRAINT citas_estado_check CHECK (estado IN ('programada', 'atendida', 'cancelada'));
-    -- Sin cruces: un médico no puede tener dos citas a la misma hora (salvo que una esté cancelada).
-    -- Una cita atendida sigue ocupando su hora.
+    UPDATE citas SET estado = 'cancelada' WHERE id IN (
+      SELECT id FROM (
+        SELECT id, row_number() OVER (PARTITION BY medico_id, inicio ORDER BY estado = 'atendida' DESC, id) AS puesto
+        FROM citas WHERE estado <> 'cancelada'
+      ) r WHERE puesto > 1
+    );
+    UPDATE citas SET estado = 'cancelada' WHERE id IN (
+      SELECT id FROM (
+        SELECT id, row_number() OVER (PARTITION BY paciente_id, inicio ORDER BY estado = 'atendida' DESC, id) AS puesto
+        FROM citas WHERE estado <> 'cancelada'
+      ) r WHERE puesto > 1
+    );
     DROP INDEX IF EXISTS citas_sin_cruce;
     CREATE UNIQUE INDEX citas_sin_cruce ON citas (medico_id, inicio) WHERE estado <> 'cancelada';
-    -- Y un paciente tampoco puede tener dos citas a la misma hora (aunque sean con médicos distintos)
     CREATE UNIQUE INDEX IF NOT EXISTS citas_paciente_sin_cruce ON citas (paciente_id, inicio) WHERE estado <> 'cancelada';
-    -- Un médico o paciente con citas no se borra: se desactiva (activo = false) y se conserva su historial
     ALTER TABLE medicos ADD COLUMN IF NOT EXISTS activo BOOLEAN NOT NULL DEFAULT true;
     ALTER TABLE pacientes ADD COLUMN IF NOT EXISTS activo BOOLEAN NOT NULL DEFAULT true;
   `);
 }
+
 async function sembrar() {
   const email = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
   if (!email || !process.env.ADMIN_PASSWORD) {
     console.log("Faltan ADMIN_EMAIL o ADMIN_PASSWORD: no se crea el administrador");
     return;
   }
+
   const hay = await db.query("SELECT COUNT(*) AS total FROM usuarios");
   if (Number(hay.rows[0].total) > 0) return;
+
   await db.query("INSERT INTO usuarios (nombre, email, clave, rol) VALUES ($1, $2, $3, 'administrador')", [
     "Administrador",
     email,
     cifrarClave(process.env.ADMIN_PASSWORD),
   ]);
+
   const demo = process.env.DEMO_PASSWORD;
   if (!demo) return;
+
   const medicos = [
     ["Dra. Valentina Ríos", "Medicina general", "valentina.rios@ejemplo.test"],
     ["Dr. Andrés Castaño", "Medicina general", "andres.castano@ejemplo.test"],
@@ -103,6 +121,7 @@ async function sembrar() {
     idsMedicos.push(m.rows[0].id);
     await db.query("INSERT INTO usuarios (nombre, email, clave, rol, medico_id) VALUES ($1, $2, $3, 'medico', $4)", [nombre, correo, cifrarClave(demo), m.rows[0].id]);
   }
+
   const pacientes = [
     ["Laura Martínez", "1000000001", "laura.martinez@ejemplo.test", "3001112233"],
     ["Carlos Gómez", "1000000002", "carlos.gomez@ejemplo.test", "3002223344"],
@@ -116,6 +135,7 @@ async function sembrar() {
     idsPacientes.push(p.rows[0].id);
     await db.query("INSERT INTO usuarios (nombre, email, clave, rol, paciente_id) VALUES ($1, $2, $3, 'paciente', $4)", [nombre, correo, cifrarClave(demo), p.rows[0].id]);
   }
+
   const motivos = ["Control general", "Dolor de cabeza", "Revisión de exámenes", "Chequeo anual", "Tos y fiebre"];
   const dias = proximosDiasHabiles(3);
   let n = 0;
@@ -128,11 +148,19 @@ async function sembrar() {
       n++;
     }
   }
+  await db.query("INSERT INTO citas (paciente_id, medico_id, inicio, motivo) VALUES ($1, $2, $3, $4)", [
+    idsPacientes[0],
+    idsMedicos[0],
+    `${diaHabilAnterior()}T09:00:00-05:00`,
+    "Control general",
+  ]);
   console.log("Datos de ejemplo creados");
 }
+
 function hoyEnColombia() {
   return new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
 }
+
 function proximosDiasHabiles(cuantos) {
   const dias = [];
   const fecha = new Date(hoyEnColombia() + "T12:00:00Z");
@@ -143,6 +171,15 @@ function proximosDiasHabiles(cuantos) {
   }
   return dias;
 }
+
+function diaHabilAnterior() {
+  const fecha = new Date(hoyEnColombia() + "T12:00:00Z");
+  do {
+    fecha.setUTCDate(fecha.getUTCDate() - 1);
+  } while (fecha.getUTCDay() === 0 || fecha.getUTCDay() === 6);
+  return fecha.toISOString().slice(0, 10);
+}
+
 export async function transaccion(trabajo) {
   const cliente = await db.connect();
   try {

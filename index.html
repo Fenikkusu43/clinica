@@ -16,7 +16,7 @@
 <body>
   <nav class="navbar barra" aria-label="menú principal">
     <div class="navbar-brand">
-      <a class="navbar-item marca" href="index.html"> Clínica</a>
+      <a class="navbar-item marca" href="index.html">Clínica</a>
       <a role="button" class="navbar-burger" id="boton-menu" aria-label="Abrir menú" aria-expanded="false" href="#">
         <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
       </a>
@@ -28,25 +28,28 @@
         <div class="navbar-item">
           <div class="buttons">
             <button class="button is-small is-light is-hidden" id="boton-salir">Salir</button>
-            <button class="button is-small is-dark" id="boton-tema"> Modo oscuro</button>
+            <button class="button is-small is-dark" id="boton-tema">Modo oscuro</button>
           </div>
         </div>
       </div>
     </div>
   </nav>
+
   <main class="section">
     <div class="container">
       <div id="aviso" class="notification is-hidden"></div>
+
       <section id="vista-portada" class="vista">
         <h1 class="title">Bienvenido a la Clínica</h1>
         <p class="subtitle">Agenda tus citas médicas en línea, sin llamar.</p>
+
         <div class="columns">
           <div class="column">
             <form class="box" id="form-login">
               <h2 class="title is-5">Ingresar</h2>
               <div class="field">
                 <label class="label" for="login-email">Correo</label>
-                <input class="input" type="email" id="login-email" name="email" required>
+                <input class="input" type="email" id="login-email" maxlength="150" name="email" required>
               </div>
               <div class="field">
                 <label class="label" for="login-clave">Contraseña</label>
@@ -55,7 +58,7 @@
                     <input class="input" type="password" id="login-clave" name="clave" required>
                   </div>
                   <div class="control">
-                    <button class="button" type="button" data-ver="login-clave" aria-label="Mostrar contraseña" title="Mostrar u ocultar"></button>
+                    <button class="button" type="button" data-ver="login-clave" aria-label="Mostrar contraseña" title="Mostrar u ocultar">Ver</button>
                   </div>
                 </div>
               </div>
@@ -69,12 +72,13 @@
               </details>
             </form>
           </div>
+
           <div class="column">
             <form class="box" id="form-registro">
               <h2 class="title is-5">Soy paciente nuevo</h2>
               <div class="field">
                 <label class="label" for="reg-nombre">Nombre completo</label>
-                <input class="input" id="reg-nombre" name="nombre" required>
+                <input class="input" id="reg-nombre" maxlength="150" name="nombre" required>
               </div>
               <div class="field">
                 <label class="label" for="reg-documento">Documento</label>
@@ -82,7 +86,7 @@
               </div>
               <div class="field">
                 <label class="label" for="reg-email">Correo</label>
-                <input class="input" type="email" id="reg-email" name="email" required>
+                <input class="input" type="email" id="reg-email" maxlength="150" name="email" required>
               </div>
               <div class="field">
                 <label class="label" for="reg-telefono">Teléfono (opcional)</label>
@@ -95,7 +99,7 @@
                     <input class="input" type="password" id="reg-clave" name="clave" minlength="6" required>
                   </div>
                   <div class="control">
-                    <button class="button" type="button" data-ver="reg-clave" aria-label="Mostrar contraseña" title="Mostrar u ocultar"></button>
+                    <button class="button" type="button" data-ver="reg-clave" aria-label="Mostrar contraseña" title="Mostrar u ocultar">Ver</button>
                   </div>
                 </div>
               </div>
@@ -104,6 +108,7 @@
           </div>
         </div>
       </section>
+
       <section id="vista-medicos" class="vista is-hidden">
         <h1 class="title">Médicos</h1>
         <div class="columns">
@@ -113,15 +118,15 @@
               <input type="hidden" name="id">
               <div class="field">
                 <label class="label" for="med-nombre">Nombre</label>
-                <input class="input" id="med-nombre" name="nombre" required>
+                <input class="input" id="med-nombre" maxlength="150" name="nombre" required>
               </div>
               <div class="field">
                 <label class="label" for="med-especialidad">Especialidad</label>
-                <input class="input" id="med-especialidad" name="especialidad" required>
+                <input class="input" id="med-especialidad" maxlength="100" name="especialidad" required>
               </div>
               <div class="field">
                 <label class="label" for="med-email">Correo</label>
-                <input class="input" type="email" id="med-email" name="email" required>
+                <input class="input" type="email" id="med-email" maxlength="150" name="email" required>
               </div>
               <div class="field solo-al-crear">
                 <label class="label" for="med-clave">Contraseña inicial</label>
@@ -130,7 +135,7 @@
                     <input class="input" type="password" id="med-clave" name="clave" minlength="6">
                   </div>
                   <div class="control">
-                    <button class="button" type="button" data-ver="med-clave" aria-label="Mostrar contraseña" title="Mostrar u ocultar"></button>
+                    <button class="button" type="button" data-ver="med-clave" aria-label="Mostrar contraseña" title="Mostrar u ocultar">Ver</button>
                   </div>
                 </div>
               </div>
@@ -150,6 +155,7 @@
           </div>
         </div>
       </section>
+
       <section id="vista-pacientes" class="vista is-hidden">
         <h1 class="title">Pacientes</h1>
         <div class="columns">
@@ -159,7 +165,7 @@
               <input type="hidden" name="id">
               <div class="field">
                 <label class="label" for="pac-nombre">Nombre</label>
-                <input class="input" id="pac-nombre" name="nombre" required>
+                <input class="input" id="pac-nombre" maxlength="150" name="nombre" required>
               </div>
               <div class="field">
                 <label class="label" for="pac-documento">Documento</label>
@@ -167,7 +173,7 @@
               </div>
               <div class="field">
                 <label class="label" for="pac-email">Correo</label>
-                <input class="input" type="email" id="pac-email" name="email" required>
+                <input class="input" type="email" id="pac-email" maxlength="150" name="email" required>
               </div>
               <div class="field">
                 <label class="label" for="pac-telefono">Teléfono (opcional)</label>
@@ -180,7 +186,7 @@
                     <input class="input" type="password" id="pac-clave" name="clave" minlength="6">
                   </div>
                   <div class="control">
-                    <button class="button" type="button" data-ver="pac-clave" aria-label="Mostrar contraseña" title="Mostrar u ocultar"></button>
+                    <button class="button" type="button" data-ver="pac-clave" aria-label="Mostrar contraseña" title="Mostrar u ocultar">Ver</button>
                   </div>
                 </div>
               </div>
@@ -201,6 +207,7 @@
           </div>
         </div>
       </section>
+
       <section id="vista-agendar" class="vista is-hidden">
         <h1 class="title">Agendar cita</h1>
         <form class="box" id="form-agendar">
@@ -228,10 +235,12 @@
               <input class="input" type="date" id="agendar-fecha" name="fecha" required>
             </div>
           </div>
+
           <label class="label">Hora</label>
           <p class="help mb-2" id="sugerencia-hora"></p>
           <div class="buttons" id="botones-horas"></div>
           <input type="hidden" name="hora" id="agendar-hora">
+
           <div class="field">
             <label class="label" for="agendar-motivo">Motivo de la consulta</label>
             <textarea class="textarea" id="agendar-motivo" name="motivo" maxlength="300" rows="2" required></textarea>
@@ -239,6 +248,7 @@
           <button class="button boton-principal" type="submit">Agendar</button>
         </form>
       </section>
+
       <section id="vista-citas" class="vista is-hidden">
         <h1 class="title">Citas</h1>
         <div class="box tabla-con-scroll">
@@ -261,6 +271,7 @@
           </table>
         </div>
       </section>
+
       <section id="vista-reporte" class="vista is-hidden">
         <h1 class="title">Reporte: citas por médico</h1>
         <div class="box tabla-con-scroll">
@@ -270,6 +281,7 @@
           </table>
         </div>
       </section>
+
       <section id="vista-panel" class="vista is-hidden">
         <h1 class="title" id="saludo">Hola</h1>
         <div class="columns">
@@ -297,7 +309,7 @@
                     <input class="input" type="password" id="clave-actual" name="actual" required>
                   </div>
                   <div class="control">
-                    <button class="button" type="button" data-ver="clave-actual" aria-label="Mostrar contraseña" title="Mostrar u ocultar"></button>
+                    <button class="button" type="button" data-ver="clave-actual" aria-label="Mostrar contraseña" title="Mostrar u ocultar">Ver</button>
                   </div>
                 </div>
               </div>
@@ -308,7 +320,7 @@
                     <input class="input" type="password" id="clave-nueva" name="nueva" minlength="6" required>
                   </div>
                   <div class="control">
-                    <button class="button" type="button" data-ver="clave-nueva" aria-label="Mostrar contraseña" title="Mostrar u ocultar"></button>
+                    <button class="button" type="button" data-ver="clave-nueva" aria-label="Mostrar contraseña" title="Mostrar u ocultar">Ver</button>
                   </div>
                 </div>
               </div>
@@ -319,7 +331,7 @@
                     <input class="input" type="password" id="clave-repetir" minlength="6" required>
                   </div>
                   <div class="control">
-                    <button class="button" type="button" data-ver="clave-repetir" aria-label="Mostrar contraseña" title="Mostrar u ocultar"></button>
+                    <button class="button" type="button" data-ver="clave-repetir" aria-label="Mostrar contraseña" title="Mostrar u ocultar">Ver</button>
                   </div>
                 </div>
               </div>
@@ -330,6 +342,7 @@
       </section>
     </div>
   </main>
+
   <div class="modal" id="modal-confirmar">
     <div class="modal-background"></div>
     <div class="modal-content">
@@ -342,6 +355,7 @@
       </div>
     </div>
   </div>
+
   <div class="modal" id="modal-clave">
     <div class="modal-background"></div>
     <div class="modal-content">
@@ -355,7 +369,7 @@
                     <input class="input" type="password" id="clave-temporal" name="clave" minlength="6" required>
                   </div>
                   <div class="control">
-                    <button class="button" type="button" data-ver="clave-temporal" aria-label="Mostrar contraseña" title="Mostrar u ocultar"></button>
+                    <button class="button" type="button" data-ver="clave-temporal" aria-label="Mostrar contraseña" title="Mostrar u ocultar">Ver</button>
                   </div>
                 </div>
           <p class="help">Dásela a la persona y pídele que la cambie en Inicio al entrar. Sus sesiones abiertas se cierran.</p>
@@ -367,6 +381,7 @@
       </form>
     </div>
   </div>
+
   <div class="modal" id="modal-atender">
     <div class="modal-background"></div>
     <div class="modal-content">
@@ -384,9 +399,11 @@
       </form>
     </div>
   </div>
+
   <footer class="footer has-text-centered pie">
     <p class="is-size-7">Clínica · proyecto académico · datos inventados</p>
   </footer>
+
   <script src="js/api.js"></script>
   <script src="js/ayudas.js"></script>
   <script src="js/sesion.js"></script>

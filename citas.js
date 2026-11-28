@@ -1,5 +1,6 @@
 const TRAMOS = [["08:00", "12:00"], ["14:00", "17:00"]];
 const DURACION = 30;
+
 const formAgendar = document.getElementById("form-agendar");
 const campoMedico = document.getElementById("agendar-medico");
 const campoPaciente = document.getElementById("agendar-paciente");
@@ -7,6 +8,7 @@ const campoEspecialidad = document.getElementById("agendar-especialidad");
 let medicosParaAgendar = [];
 const campoFecha = document.getElementById("agendar-fecha");
 const campoHora = document.getElementById("agendar-hora");
+
 function aMinutos(hora) {
   const [h, m] = hora.split(":").map(Number);
   return h * 60 + m;
@@ -14,6 +16,7 @@ function aMinutos(hora) {
 function aTexto(minutos) {
   return String(Math.floor(minutos / 60)).padStart(2, "0") + ":" + String(minutos % 60).padStart(2, "0");
 }
+
 function ahoraEnColombia() {
   const opciones = { timeZone: "America/Bogota" };
   return {
@@ -21,11 +24,13 @@ function ahoraEnColombia() {
     hora: new Date().toLocaleTimeString("en-GB", { ...opciones, hour: "2-digit", minute: "2-digit" }),
   };
 }
+
 function fechaEnUnAnio() {
   const fecha = new Date(ahoraEnColombia().fecha + "T12:00:00Z");
   fecha.setUTCFullYear(fecha.getUTCFullYear() + 1);
   return fecha.toISOString().slice(0, 10);
 }
+
 function horasDelDia() {
   const horas = [];
   for (const [desde, hasta] of TRAMOS) {
@@ -37,6 +42,7 @@ function horasDelDia() {
   }
   return horas;
 }
+
 function llenarSelect(select, lista, textoDe) {
   let html = `<option value="">Elige…</option>`;
   for (const item of lista) {
@@ -44,6 +50,7 @@ function llenarSelect(select, lista, textoDe) {
   }
   select.innerHTML = html;
 }
+
 function prepararAgendar() {
   formAgendar.reset();
   campoHora.value = "";
@@ -51,6 +58,7 @@ function prepararAgendar() {
   campoFecha.max = fechaEnUnAnio();
   document.getElementById("botones-horas").innerHTML = "";
   document.getElementById("sugerencia-hora").textContent = "Elige médico y fecha para ver las horas libres.";
+
   campoMedico.innerHTML = `<option value="">Primero elige la especialidad</option>`;
   cargar("medicos", function (lista) {
     medicosParaAgendar = lista;
@@ -66,6 +74,7 @@ function prepararAgendar() {
     }
     campoEspecialidad.innerHTML = html;
   });
+
   const esAdmin = usuario.rol === "administrador";
   document.querySelector("#form-agendar .solo-admin").classList.toggle("is-hidden", !esAdmin);
   campoPaciente.required = esAdmin;
@@ -75,7 +84,9 @@ function prepararAgendar() {
     });
   }
 }
+
 let pedidoDeHoras = 0;
+
 function buscarHoras() {
   pedidoDeHoras++;
   const estePedido = pedidoDeHoras;
@@ -85,13 +96,16 @@ function buscarHoras() {
   contenedor.innerHTML = "";
   sugerencia.textContent = "Elige médico y fecha para ver las horas libres.";
   if (!campoMedico.value || !campoFecha.value) return;
+
   const dia = new Date(campoFecha.value + "T12:00:00Z").getUTCDay();
   if (dia === 0 || dia === 6) {
     sugerencia.textContent = "Ese día no se atiende. Elige un día de lunes a viernes.";
     return;
   }
+
   let ruta = "medicos/" + campoMedico.value + "/horas?fecha=" + campoFecha.value;
   if (usuario.rol === "administrador" && campoPaciente.value) ruta += "&paciente_id=" + campoPaciente.value;
+
   cargar(ruta, function (datos) {
     if (estePedido !== pedidoDeHoras) return;
     const ahora = ahoraEnColombia();
@@ -102,6 +116,7 @@ function buscarHoras() {
     pintarHoras(libres);
   });
 }
+
 function pintarHoras(libres) {
   const contenedor = document.getElementById("botones-horas");
   const sugerencia = document.getElementById("sugerencia-hora");
@@ -110,6 +125,7 @@ function pintarHoras(libres) {
     sugerencia.textContent = "No quedan horas libres ese día.";
     return;
   }
+
   libres.forEach(function (hora) {
     const boton = document.createElement("button");
     boton.type = "button";
@@ -118,6 +134,7 @@ function pintarHoras(libres) {
     boton.dataset.hora = hora;
     contenedor.appendChild(boton);
   });
+
   let i = 0;
   while (i < libres.length && libres[i] < "14:00") {
     i++;
@@ -125,6 +142,7 @@ function pintarHoras(libres) {
   sugerencia.textContent =
     "Primera hora libre: " + libres[0] + (i < libres.length ? " · en la tarde: " + libres[i] : " · en la tarde ya no hay.");
 }
+
 document.getElementById("botones-horas").addEventListener("click", function (evento) {
   const hora = evento.target.dataset.hora;
   if (!hora) return;
@@ -132,6 +150,7 @@ document.getElementById("botones-horas").addEventListener("click", function (eve
   evento.target.classList.add("is-elegida");
   campoHora.value = hora;
 });
+
 campoEspecialidad.addEventListener("change", function () {
   const deLaEspecialidad = medicosParaAgendar.filter(function (m) {
     return m.especialidad.toLowerCase() === campoEspecialidad.value.toLowerCase();
@@ -139,9 +158,11 @@ campoEspecialidad.addEventListener("change", function () {
   llenarSelect(campoMedico, deLaEspecialidad, function (m) { return m.nombre; });
   buscarHoras();
 });
+
 campoMedico.addEventListener("change", buscarHoras);
 campoPaciente.addEventListener("change", buscarHoras);
 campoFecha.addEventListener("change", buscarHoras);
+
 formAgendar.addEventListener("submit", function (evento) {
   evento.preventDefault();
   if (!campoHora.value) {
@@ -159,18 +180,22 @@ formAgendar.addEventListener("submit", function (evento) {
       buscarHoras();
     });
 });
+
 let citas = [];
 const filtroEstado = document.getElementById("filtro-estado");
+
 function guardarCitas(lista) {
   citas = lista;
   pintarCitas();
 }
+
 const COLOR_ESTADO = {
   programada: "is-success is-light",
   "sin atender": "is-warning is-light",
   atendida: "is-info is-light",
   cancelada: "is-light",
 };
+
 function pintarCitas() {
   const filtro = filtroEstado.value;
   const hoy = ahoraEnColombia().fecha;
@@ -179,6 +204,7 @@ function pintarCitas() {
     if (filtro === "hoy") return c.fecha === hoy;
     return c.estado === filtro;
   });
+
   const ahora = ahoraEnColombia();
   const filas = elegidas.map(function (c) {
     const yaEmpezo = c.fecha + " " + c.hora <= ahora.fecha + " " + ahora.hora;
@@ -202,7 +228,9 @@ function pintarCitas() {
   });
   document.getElementById("tabla-citas").innerHTML = filas.join("") || `<tr><td colspan="7">No hay citas.</td></tr>`;
 }
+
 filtroEstado.addEventListener("change", pintarCitas);
+
 document.getElementById("tabla-citas").addEventListener("click", function (evento) {
   if (evento.target.dataset.atender) {
     abrirAtender(Number(evento.target.dataset.atender));
@@ -220,9 +248,11 @@ document.getElementById("tabla-citas").addEventListener("click", function (event
       .catch(function (e) { avisar(e.message, "is-danger"); });
   });
 });
+
 const modalAtender = document.getElementById("modal-atender");
 const formAtender = document.getElementById("form-atender");
 let citaAtendiendo = null;
+
 function abrirAtender(id) {
   const cita = citas.find(function (c) { return c.id === id; });
   citaAtendiendo = id;
@@ -230,11 +260,13 @@ function abrirAtender(id) {
   document.getElementById("texto-atender").textContent = `${cita.paciente} · ${cita.fecha} a las ${cita.hora}`;
   modalAtender.classList.add("is-active");
 }
+
 function cerrarAtender() {
   modalAtender.classList.remove("is-active");
 }
 document.getElementById("atender-cerrar").addEventListener("click", cerrarAtender);
 modalAtender.querySelector(".modal-background").addEventListener("click", cerrarAtender);
+
 formAtender.addEventListener("submit", function (evento) {
   evento.preventDefault();
   modalAtender.classList.remove("is-active");

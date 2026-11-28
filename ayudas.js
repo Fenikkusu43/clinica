@@ -5,22 +5,27 @@ function mostrar(nombre) {
   document.getElementById("vista-" + nombre).classList.remove("is-hidden");
   ocultarAviso();
 }
+
 function avisar(texto, tipo) {
   const aviso = document.getElementById("aviso");
   aviso.textContent = texto;
   aviso.className = "notification " + tipo;
 }
+
 function ocultarAviso() {
   document.getElementById("aviso").className = "notification is-hidden";
 }
+
 function escapar(texto) {
   const div = document.createElement("div");
   div.textContent = texto ?? "";
   return div.innerHTML;
 }
+
 function datosDe(formulario) {
   return Object.fromEntries(new FormData(formulario));
 }
+
 function enviando(formulario, pedido) {
   const boton = formulario.querySelector("button[type=submit]");
   boton.classList.add("is-loading");
@@ -30,6 +35,7 @@ function enviando(formulario, pedido) {
     boton.disabled = false;
   });
 }
+
 function cargar(ruta, callback) {
   if (!usuario) return;
   api(ruta)
@@ -38,10 +44,12 @@ function cargar(ruta, callback) {
     })
     .catch(function (e) { avisar(e.message, "is-danger"); });
 }
+
 function confirmar(texto) {
   const modal = document.getElementById("modal-confirmar");
   document.getElementById("texto-confirmar").textContent = texto;
   modal.classList.add("is-active");
+
   return new Promise(function (resolver) {
     function elegir(respuesta) {
       modal.classList.remove("is-active");
@@ -52,6 +60,7 @@ function confirmar(texto) {
     modal.querySelector(".modal-background").onclick = function () { elegir(false); };
   });
 }
+
 function llenarFormulario(formulario, registro, titulo) {
   for (const campo of formulario.elements) {
     if (campo.name && campo.name in registro) campo.value = registro[campo.name] ?? "";
@@ -59,11 +68,13 @@ function llenarFormulario(formulario, registro, titulo) {
   formulario.querySelector(".title").textContent = titulo;
   formulario.querySelector(".solo-al-crear").classList.add("is-hidden");
 }
+
 function modoCrear(formulario, titulo) {
   formulario.elements.id.value = "";
   formulario.querySelector(".title").textContent = titulo;
   formulario.querySelector(".solo-al-crear").classList.remove("is-hidden");
 }
+
 function guardar(formulario, recurso, alTerminar) {
   const datos = datosDe(formulario);
   const id = datos.id;
@@ -76,6 +87,7 @@ function guardar(formulario, recurso, alTerminar) {
     })
     .catch(function (e) { avisar(e.message, "is-danger"); });
 }
+
 function borrar(recurso, id, nombre, alTerminar) {
   const texto = "¿Seguro que quieres borrar a " + nombre + "? Si tiene citas, queda desactivado: " +
     "se conserva su historial, ya no puede entrar y sus citas futuras se cancelan.";
@@ -89,6 +101,7 @@ function borrar(recurso, id, nombre, alTerminar) {
       .catch(function (e) { avisar(e.message, "is-danger"); });
   });
 }
+
 function botonesFila(id) {
   return `<td class="has-text-right">
     <button class="button is-small" data-editar="${id}">Editar</button>
@@ -96,6 +109,7 @@ function botonesFila(id) {
     <button class="button is-small is-danger is-light" data-borrar="${id}">Borrar</button>
   </td>`;
 }
+
 document.addEventListener("click", function (evento) {
   const boton = evento.target.closest("[data-ver]");
   if (!boton) return;
@@ -103,12 +117,17 @@ document.addEventListener("click", function (evento) {
   const oculta = campo.type === "password";
   campo.type = oculta ? "text" : "password";
   boton.setAttribute("aria-label", oculta ? "Ocultar contraseña" : "Mostrar contraseña");
+  boton.textContent = oculta ? "Ocultar" : "Ver";
 });
+
 document.addEventListener("reset", function (evento) {
   evento.target.querySelectorAll("[data-ver]").forEach(function (boton) {
     document.getElementById(boton.dataset.ver).type = "password";
+    boton.textContent = "Ver";
+    boton.setAttribute("aria-label", "Mostrar contraseña");
   });
 }, true);
+
 document.addEventListener("keydown", function (evento) {
   if (evento.key !== "Escape") return;
   if (document.getElementById("modal-confirmar").classList.contains("is-active")) {
@@ -117,9 +136,11 @@ document.addEventListener("keydown", function (evento) {
   }
   document.querySelectorAll(".modal.is-active").forEach(function (modal) { modal.classList.remove("is-active"); });
 });
+
 const modalClave = document.getElementById("modal-clave");
 const formClaveTemporal = document.getElementById("form-clave-temporal");
 let rutaClave = null;
+
 function abrirClave(recurso, id, nombre) {
   rutaClave = recurso + "/" + id + "/clave";
   formClaveTemporal.reset();
@@ -127,11 +148,13 @@ function abrirClave(recurso, id, nombre) {
   modalClave.classList.add("is-active");
   document.getElementById("clave-temporal").focus();
 }
+
 function cerrarClave() {
   modalClave.classList.remove("is-active");
 }
 document.getElementById("clave-cerrar").addEventListener("click", cerrarClave);
 modalClave.querySelector(".modal-background").addEventListener("click", cerrarClave);
+
 formClaveTemporal.addEventListener("submit", function (evento) {
   evento.preventDefault();
   enviando(formClaveTemporal, api(rutaClave, "PATCH", datosDe(formClaveTemporal)))

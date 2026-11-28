@@ -1,11 +1,13 @@
 let pacientes = [];
 const formPaciente = document.getElementById("form-paciente");
 const buscador = document.getElementById("buscar-paciente");
+
 function guardarPacientes(lista) {
   pacientes = lista;
   buscador.value = "";
   pintarPacientes(lista);
 }
+
 function pintarPacientes(lista) {
   const filas = lista.map(function (p) {
     return `<tr>
@@ -18,6 +20,7 @@ function pintarPacientes(lista) {
   });
   document.getElementById("tabla-pacientes").innerHTML = filas.join("") || `<tr><td colspan="5">No se encontraron pacientes.</td></tr>`;
 }
+
 buscador.addEventListener("input", function () {
   const texto = buscador.value.trim().toLowerCase();
   const encontrados = pacientes.filter(function (p) {
@@ -25,10 +28,12 @@ buscador.addEventListener("input", function () {
   });
   pintarPacientes(encontrados);
 });
+
 function recargarPacientes() {
   formPaciente.reset();
   cargar("pacientes", guardarPacientes);
 }
+
 formPaciente.addEventListener("submit", function (evento) {
   evento.preventDefault();
   guardar(formPaciente, "pacientes", recargarPacientes);
@@ -36,6 +41,7 @@ formPaciente.addEventListener("submit", function (evento) {
 formPaciente.addEventListener("reset", function () {
   modoCrear(formPaciente, "Nuevo paciente");
 });
+
 document.getElementById("tabla-pacientes").addEventListener("click", function (evento) {
   const { editar, borrar: idBorrar, clave } = evento.target.dataset;
   const paciente = pacientes.find(function (p) { return p.id === Number(editar || idBorrar || clave); });

@@ -6,6 +6,7 @@ const OPCIONES_MENU = [
   { texto: "Citas", vista: "citas", roles: ["administrador", "medico", "paciente"] },
   { texto: "Reporte", vista: "reporte", roles: ["administrador"] },
 ];
+
 function armarMenu() {
   const menu = document.getElementById("menu");
   if (!usuario) {
@@ -19,16 +20,20 @@ function armarMenu() {
     });
   menu.innerHTML = enlaces.join("");
 }
+
 const botonMenu = document.getElementById("boton-menu");
+
 function abrirMenu(abierto) {
   botonMenu.classList.toggle("is-active", abierto);
   document.getElementById("navbar-menu").classList.toggle("is-active", abierto);
   botonMenu.setAttribute("aria-expanded", abierto);
 }
+
 botonMenu.addEventListener("click", function (evento) {
   evento.preventDefault();
   abrirMenu(!botonMenu.classList.contains("is-active"));
 });
+
 document.getElementById("menu").addEventListener("click", function (evento) {
   const vista = evento.target.dataset.vista;
   if (!vista) return;
@@ -36,6 +41,7 @@ document.getElementById("menu").addEventListener("click", function (evento) {
   abrirMenu(false);
   abrir(vista);
 });
+
 function abrir(vista) {
   mostrar(vista);
   if (vista === "panel") pintarPanel();
@@ -45,6 +51,7 @@ function abrir(vista) {
   if (vista === "citas") cargar("citas", guardarCitas);
   if (vista === "reporte") cargar("reportes/citas-por-medico", pintarReporte);
 }
+
 function entrar(datos) {
   document.getElementById("form-login").reset();
   document.getElementById("form-registro").reset();
@@ -52,6 +59,7 @@ function entrar(datos) {
   usuario = datos.usuario;
   despuesDeEntrar();
 }
+
 function despuesDeEntrar() {
   const nombre = document.getElementById("nombre-usuario");
   nombre.textContent = usuario.nombre;
@@ -60,13 +68,16 @@ function despuesDeEntrar() {
   armarMenu();
   abrir("panel");
 }
+
 function salir() {
   api("logout", "POST").catch(function () {});
   cerrarSesion();
 }
+
 function cerrarSesion() {
   localStorage.removeItem("token");
   usuario = null;
+
   document.querySelectorAll("form").forEach(function (formulario) { formulario.reset(); });
   const lugaresConDatos = ["tabla-medicos", "tabla-pacientes", "tabla-citas", "tabla-reporte", "mis-datos",
     "resumen-citas", "agendar-paciente", "agendar-especialidad", "agendar-medico", "botones-horas"];
@@ -77,28 +88,35 @@ function cerrarSesion() {
   medicosParaAgendar = [];
   filtroEstado.value = "todas";
   buscador.value = "";
+
   document.getElementById("nombre-usuario").classList.add("is-hidden");
   document.getElementById("boton-salir").classList.add("is-hidden");
   abrirMenu(false);
   armarMenu();
   mostrar("portada");
 }
+
 document.getElementById("boton-salir").addEventListener("click", salir);
+
 document.getElementById("form-login").addEventListener("submit", function (evento) {
   evento.preventDefault();
   enviando(evento.target, api("login", "POST", datosDe(evento.target)))
     .then(entrar)
     .catch(function (e) { avisar(e.message, "is-danger"); });
 });
+
 document.getElementById("form-registro").addEventListener("submit", function (evento) {
   evento.preventDefault();
   enviando(evento.target, api("registro", "POST", datosDe(evento.target)))
     .then(entrar)
     .catch(function (e) { avisar(e.message, "is-danger"); });
 });
+
 const NOMBRES_ROL = { administrador: "Administrador", medico: "Médico", paciente: "Paciente" };
+
 function pintarPanel() {
   document.getElementById("saludo").textContent = "Hola, " + usuario.nombre;
+
   const datos = [
     ["Nombre", usuario.nombre],
     ["Correo", usuario.email],
@@ -109,13 +127,16 @@ function pintarPanel() {
     html += `<li><strong>${datos[i][0]}:</strong> ${escapar(datos[i][1])}</li>`;
   }
   document.getElementById("mis-datos").innerHTML = html;
+
   cargar("citas", pintarResumen);
 }
+
 function pintarResumen(citas) {
   const conteo = citas.reduce(function (cuenta, cita) {
     cuenta[cita.estado] = (cuenta[cita.estado] || 0) + 1;
     return cuenta;
   }, { programada: 0, "sin atender": 0, atendida: 0, cancelada: 0 });
+
   document.getElementById("resumen-citas").innerHTML = `
     <div><p class="numero">${citas.length}</p><p>en total</p></div>
     <div><p class="numero has-text-success">${conteo.programada}</p><p>programadas</p></div>
@@ -123,7 +144,9 @@ function pintarResumen(citas) {
     <div><p class="numero has-text-info">${conteo.atendida}</p><p>atendidas</p></div>
     <div><p class="numero has-text-grey">${conteo.cancelada}</p><p>canceladas</p></div>`;
 }
+
 const formClave = document.getElementById("form-clave");
+
 formClave.addEventListener("submit", function (evento) {
   evento.preventDefault();
   const datos = datosDe(formClave);

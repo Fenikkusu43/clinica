@@ -32,6 +32,7 @@
     --peligro-texto: #ff9aa8;
   }
 }
+
 :root[data-theme="dark"] {
   --texto-verde: #6fd6d6;
   --fondo: #121417;
@@ -47,18 +48,21 @@
   --peligro-fondo: #44202a;
   --peligro-texto: #ff9aa8;
 }
+
 body {
   background: var(--fondo);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
+
 main {
   flex: 1;
 }
 .barra {
   background: var(--verde);
 }
+
 .barra .navbar-item,
 .barra .navbar-item:hover {
   color: white;
@@ -70,6 +74,7 @@ main {
 .barra .navbar-burger {
   color: white;
 }
+
 .marca {
   font-weight: bold;
   font-size: 1.2rem;
@@ -81,8 +86,9 @@ main {
 .boton-principal {
   background: var(--verde);
   color: white;
-  border: none;
+  border-color: transparent;
 }
+
 .boton-principal:hover {
   background: var(--verde-oscuro);
   color: white;
@@ -98,6 +104,7 @@ main {
   color: var(--texto-verde);
   background: transparent;
 }
+
 .boton-hora.is-elegida {
   background: var(--verde);
   color: white;
@@ -109,9 +116,11 @@ main {
   gap: 0.75rem;
   text-align: center;
 }
+
 .resumen > div {
   flex: 0 1 5.5rem;
 }
+
 .resumen .numero {
   font-size: 2rem;
   font-weight: bold;
@@ -121,22 +130,27 @@ main {
   background-color: var(--suave-fondo);
   color: var(--suave-texto);
 }
+
 .tag.is-success.is-light {
   background-color: var(--exito-fondo);
   color: var(--exito-texto);
 }
+
 .tag.is-info.is-light {
   background-color: var(--info-fondo);
   color: var(--info-texto);
 }
+
 .tag.is-warning.is-light {
   background-color: var(--aviso-fondo);
   color: var(--aviso-texto);
 }
+
 .button.is-danger.is-light {
   background-color: var(--peligro-fondo);
   color: var(--peligro-texto);
 }
+
 .button.is-light:hover,
 .button.is-danger.is-light:hover {
   filter: brightness(1.1);

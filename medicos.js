@@ -1,5 +1,6 @@
 let medicos = [];
 const formMedico = document.getElementById("form-medico");
+
 function pintarMedicos(lista) {
   medicos = lista;
   const filas = lista.map(function (m) {
@@ -12,10 +13,12 @@ function pintarMedicos(lista) {
   });
   document.getElementById("tabla-medicos").innerHTML = filas.join("") || `<tr><td colspan="4">No hay médicos.</td></tr>`;
 }
+
 function recargarMedicos() {
   formMedico.reset();
   cargar("medicos", pintarMedicos);
 }
+
 formMedico.addEventListener("submit", function (evento) {
   evento.preventDefault();
   guardar(formMedico, "medicos", recargarMedicos);
@@ -23,6 +26,7 @@ formMedico.addEventListener("submit", function (evento) {
 formMedico.addEventListener("reset", function () {
   modoCrear(formMedico, "Nuevo médico");
 });
+
 document.getElementById("tabla-medicos").addEventListener("click", function (evento) {
   const { editar, borrar: idBorrar, clave } = evento.target.dataset;
   const medico = medicos.find(function (m) { return m.id === Number(editar || idBorrar || clave); });

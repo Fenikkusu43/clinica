@@ -1,12 +1,15 @@
 const botonTema = document.getElementById("boton-tema");
+
 function temaActual() {
   const elegido = document.documentElement.dataset.theme;
   if (elegido) return elegido;
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
+
 function pintarBotonTema() {
-  botonTema.textContent = temaActual() === "dark" ? " Modo claro" : " Modo oscuro";
+  botonTema.textContent = temaActual() === "dark" ? "Modo claro" : "Modo oscuro";
 }
+
 botonTema.addEventListener("click", function () {
   const nuevo = temaActual() === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = nuevo;
@@ -15,8 +18,10 @@ botonTema.addEventListener("click", function () {
   } catch (e) {}
   pintarBotonTema();
 });
+
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", pintarBotonTema);
 pintarBotonTema();
+
 function iniciar() {
   if (!localStorage.getItem("token")) {
     mostrar("portada");
@@ -32,4 +37,5 @@ function iniciar() {
       mostrar("portada");
     });
 }
+
 iniciar();
